@@ -39,14 +39,37 @@ public class ClientHandler implements Runnable {
 
             out = new PrintWriter(socket.getOutputStream(), true);
             
-            String usernameMessage = in.readLine();
-            if (usernameMessage != null && usernameMessage.startsWith("Username:")){
-                username = usernameMessage.substring(9);
+            while (true){
+                String usernameMessage = in.readLine();
+                if (usernameMessage == null) {
+                    return;
+                }
+
+                if (!usernameMessage.startsWith("Username:")){
+                    sendMessage("Please enter the username first.");
+                    continue;
+                }
+
+                String requestedUsername = usernameMessage.substring(9).trim();
+                
+                if(requestedUsername.isBlank()){
+                    sendMessage("Username cannot be empty.");
+                    continue;
+                }
+
+                if (registry.getClientByUsername(requestedUsername) != null){
+                    sendMessage("Username already taken! Try different.");
+                    continue;
+                }
+
+                setUsername(requestedUsername);
+                registry.addClient(this);
+
+                System.out.println(requestedUsername + " Connected");
+                sendMessage("LOGIN_SUCCESS");
+                break;
             }
-            System.out.println(username + " Connected");
-            out.println("Welcome to Chat server " + username);
-
-
+            
             String message;
 
             while ((message = in.readLine()) != null){
@@ -63,9 +86,12 @@ public class ClientHandler implements Runnable {
                     if (new_username.isBlank()){
                         sendMessage("Enter valid username.");
                     }
+                    else if (registry.getClientByUsername(new_username)!= null){
+                        sendMessage("Username already taken.");
+                    }
                     else{
                         setUsername(new_username);
-                        System.out.println("Username of "+old_username +"changd to: "+ new_username);
+                        System.out.println("Username of "+old_username +" changd to: "+ new_username);
                         sendMessage("Your username is now: "+new_username);
                     }
                 }

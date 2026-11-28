@@ -20,12 +20,27 @@ public class ChatClient {
             ServerListenser listenser = new ServerListenser(in);
             
             Thread listenerThread = new Thread(listenser);
+            
+            while (true){
+                System.out.println("Enter your username: ");
+                String username = scanner.nextLine();
+                out.println("Username:"+ username);
+                String response = in.readLine();
+
+                if (response == null){
+                    System.out.println("Server disconnected.");
+                    return; 
+                }
+
+                if (response.equals("LOGIN_SUCCESS")){
+                    break;
+                }
+                else{
+                    System.out.println(response);
+                }
+            }
             listenerThread.start();
-            
-            System.out.println("Enter your username: ");
-            String username = scanner.nextLine();
-            out.println("Username:"+ username);
-            
+
             while (true) {
                 
                 String message = scanner.nextLine();
